@@ -64,8 +64,9 @@ main{padding:16px 16px 24px;max-width:640px;margin:0 auto}
 .chipfoot{display:flex;justify-content:space-between;padding:8px 16px;font-size:13px;color:var(--ink2)}
 
 /* filters */
-.seg{display:flex;background:color-mix(in oklab,var(--ink) 7%,transparent);border-radius:9px;padding:2px;margin:0 0 10px}
-.seg button{flex:1;border:0;background:transparent;border-radius:7px;padding:7px 4px;font-size:14px;color:var(--ink2);min-height:34px}
+.seg{display:flex;background:color-mix(in oklab,var(--ink) 7%,transparent);border-radius:9px;padding:2px;margin:0 0 10px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;white-space:nowrap;padding-inline:12px!important;border:0;background:transparent;border-radius:7px;padding:7px 4px;font-size:14px;color:var(--ink2);min-height:34px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 
 /* add */
@@ -97,7 +98,8 @@ main{padding:16px 16px 24px;max-width:640px;margin:0 auto}
 #view{margin-top:14px}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600}
 .tag::before{content:"";width:8px;height:8px;border-radius:2px;background:currentColor}
-.t-שקד{color:var(--shaked)} .t-נגה{color:var(--noga)} .t-שתינו{color:var(--both)}
+.seg button.addp{color:var(--c);font-weight:600;flex:0 0 auto}
+.seg input{flex:1 0 120px;min-width:120px;height:34px!important;border:0!important;background:var(--card)!important;border-radius:7px!important;padding:0 10px!important;font-size:16px}
 .amt{flex:none;font-size:16px;font-weight:600}
 .call{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in oklab,var(--c) 12%,var(--card));color:var(--c)}
 
@@ -185,7 +187,17 @@ nav button[aria-selected=true] i{background:var(--k)}
 <script>
 (() => {
 const MOVE = new Date(2027, 0, 15);
-const PEOPLE = ["שקד", "נגה", "שתינו"];
+const SHARED = "שתינו";
+const PCOLORS = ["var(--shaked)", "var(--noga)", "#8A5CC2", "#B0751A", "#3A7D44", "#C23A6B", "#2F6FB0", "#6B6B2F"];
+const peopleList = () => Array.isArray(settings.people) && settings.people.length ? settings.people : ["שקד", "נגה"];
+const label = p => p === SHARED ? (peopleList().length > 2 ? "כולן" : "שתינו") : p;
+const pcolor = p => { const i = peopleList().indexOf(p); return i < 0 ? "var(--both)" : PCOLORS[i % PCOLORS.length]; };
+async function addPerson(name) {
+  name = name.trim().slice(0, 20);
+  if (!name || name === SHARED || peopleList().includes(name)) return false;
+  await saveSettings({people: [...peopleList(), name]});
+  return true;
+}
 const ROOMS = ["כללי","סלון","מטבח","חדר שינה","חדר ילדים","חדר משחקים","אמבטיה","מרפסת"];
 const SECTIONS = [
   {key:"tasks", col:"tasks", name:"משימות למעבר", code:"גוון 01 · כחול לילה", tab:"משימות", ph:"משימה חדשה, למשל: להזמין הובלה"},
@@ -263,10 +275,24 @@ async function saveSettings(obj) {
 }
 
 /* ---------- render helpers ---------- */
-const people = (cur, onPick, opts = PEOPLE) => el("div", {class:"seg", role:"group"},
-  opts.map(p => el("button", {type:"button", "aria-pressed": String(cur === p), text:p, onclick: () => onPick(p)})));
+function people(cur, onPick, opts, canAdd) {
+  const list = opts || [...peopleList(), SHARED];
+  const box = el("div", {class:"seg", role:"group"},
+    list.map(p => el("button", {type:"button", "aria-pressed": String(cur === p), text: label(p), onclick: () => onPick(p)})));
+  if (canAdd) {
+    const add = el("button", {type:"button", class:"addp", "aria-label":"הוספת אדם", onclick: () => {
+      const inp = el("input", {type:"text", placeholder:"שם", enterkeyhint:"done", "aria-label":"שם של אדם חדש"});
+      const done = async () => { const v = inp.value.trim(); inp.value = ""; if (v && await addPerson(v)) onPick(v.slice(0, 20)); else render(); };
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); done(); } });
+      inp.addEventListener("blur", () => { if (inp.value.trim()) done(); });
+      add.replaceWith(inp); inp.focus();
+    }}, svg(I.plus, 16), "אדם");
+    box.append(add);
+  }
+  return box;
+}
 const field = (label, input) => el("label", {}, label, input);
-const tag = p => p ? el("span", {class:"tag t-" + p, text:p}) : null;
+const tag = p => { if (!p) return null; const n = el("span", {class:"tag", text: label(p)}); n.style.color = pcolor(p); return n; };
 function tick(checked, label, on) {
   const b = el("button", {class:"tick", type:"button", role:"checkbox", "aria-checked": String(!!checked), "aria-label": label, onclick: on});
   b.append(svg(I.check, 16)); b.style.color = "var(--on)"; return b;
@@ -294,12 +320,12 @@ function viewTasks(v, col = "tasks") {
   shades(done, all.length);
   const late = all.filter(t => t.status !== "בוצע" && isLate(t.due)).length;
   $("#foot").textContent = all.length ? (late ? late + " באיחור · " : "") + (all.length - done) + " פתוחים" : (col === "tasks" ? "עוד אין משימות" : "עוד אין דברים לסגור");
-  v.append(people(who, p => { who = p; render(); }, ["הכל", "שקד", "נגה"]));
+  v.append(people(who, p => { who = p; render(); }, ["הכל", ...peopleList()]));
   v.append(addBar(sec.ph, title => save(col, uid(), {title, owner: who === "הכל" ? "שתינו" : who, status:"לא התחיל", due:"", created: Date.now()})));
   const list = filtered(all);
   const open = list.filter(t => t.status !== "בוצע").sort((a, b) => (a.due || "9") < (b.due || "9") ? -1 : (a.due || "9") > (b.due || "9") ? 1 : (a.created || 0) - (b.created || 0));
   const closed = list.filter(t => t.status === "בוצע");
-  if (!list.length) { v.append(el("div", {class:"empty", text: who === "הכל" ? col === "tasks" ? "כתבי משימה למעלה ולחצי הוספה. אפשר לשייך כל משימה לשקד, לנגה או לשתיכן." : "כתבי מה צריך לסגור למשכנתא, למשל מסמך או פגישה בבנק, ולחצי הוספה." : "אין פריטים של " + who + "."})); return; }
+  if (!list.length) { v.append(el("div", {class:"empty", text: who === "הכל" ? col === "tasks" ? "כתבי משימה למעלה ולחצי הוספה. לחיצה על משימה פותחת אותה: שם בוחרים מי אחראית, ואפשר גם להוסיף אנשים." : "כתבי מה צריך לסגור למשכנתא, למשל מסמך או פגישה בבנק, ולחצי הוספה." : "אין פריטים של " + who + "."})); return; }
   v.append(el("div", {class:"list"}, open.map(t => taskRow(t, col))));
   if (closed.length) {
     v.append(el("button", {class:"more", type:"button", "aria-expanded": String(showDone), text: (showDone ? "הסתרת " : "הצגת ") + (closed.length === 1 ? "פריט אחד שבוצע" : closed.length + " שבוצעו"), onclick: () => { showDone = !showDone; render(); }}));
@@ -318,7 +344,7 @@ function taskRow(t, col = "tasks") {
   const st = el("select", {onchange: commit(col, t.id, "status")}, ["לא התחיל","בתהליך","בוצע"].map(s => el("option", {value:s, text:s, selected: t.status === s ? "" : null})));
   return el("div", {}, row, el("div", {class:"edit"},
     field(col === "tasks" ? "משימה" : "מה לסגור", el("input", {type:"text", value: t.title, onchange: commit(col, t.id, "title")})),
-    field("באחריות", people(t.owner, p => save(col, t.id, {owner:p}))),
+    field("באחריות", people(t.owner, p => save(col, t.id, {owner:p}), null, true)),
     col === "mortgage" ? field("הערה", el("input", {type:"text", value: t.note || "", placeholder:"למשל: מהעו״ד", onchange: commit(col, t.id, "note")})) : null,
     el("div", {class:"two"}, field("עד תאריך", el("input", {type:"date", value: t.due || "", onchange: commit(col, t.id, "due")})), field("סטטוס", st)),
     el("div", {class:"acts"}, el("button", {class:"btn danger", type:"button", text:"מחיקה", onclick: () => remove(col, t.id)}), el("button", {class:"btn ghost", type:"button", text:"סגירה", onclick: () => toggleOpen(t.id)}))));
@@ -331,7 +357,7 @@ function viewShop(v) {
   $("#stat").textContent = all.length ? got + " מתוך " + all.length + " נקנו" : "";
   shades(got, all.length);
   $("#foot").textContent = all.length ? "סה״כ מתוכנן " + ils(sum) : "עוד אין פריטים";
-  v.append(people(who, p => { who = p; render(); }, ["הכל", "שקד", "נגה"]));
+  v.append(people(who, p => { who = p; render(); }, ["הכל", ...peopleList()]));
   v.append(addBar(SECTIONS[1].ph, title => save("shop", uid(), {title, room:"כללי", price:0, buyer: who === "הכל" ? "שתינו" : who, bought:false, created: Date.now()})));
   const list = filtered(all);
   if (!list.length) { v.append(el("div", {class:"empty", text:"הוסיפי פריט, ואז לחצי עליו כדי לבחור חדר, מחיר ומי קונה."})); return; }
@@ -354,7 +380,7 @@ function shopRow(x) {
   return el("div", {}, row, el("div", {class:"edit"},
     field("פריט", el("input", {type:"text", value:x.title, onchange: commit("shop", x.id, "title")})),
     el("div", {class:"two"}, field("חדר", room), field("מחיר (₪)", el("input", {type:"number", inputmode:"numeric", min:"0", value: x.price || "", onchange: commit("shop", x.id, "price", Number)}))),
-    field("מי קונה", people(x.buyer, p => save("shop", x.id, {buyer:p}))),
+    field("מי קונה", people(x.buyer, p => save("shop", x.id, {buyer:p}), null, true)),
     el("div", {class:"acts"}, el("button", {class:"btn danger", type:"button", text:"מחיקה", onclick: () => remove("shop", x.id)}), el("button", {class:"btn ghost", type:"button", text:"סגירה", onclick: () => toggleOpen(x.id)}))));
 }
 
