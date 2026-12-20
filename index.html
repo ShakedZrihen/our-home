@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F5F7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="הבית">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>הבית של שקד ונגה</title>
+<style>
+:root{
+  --ground:#F4F5F7; --card:#FFFFFF; --ink:#1B1D22; --ink2:#5A5F6B; --ink3:#6B707C; --line:#E3E5EA;
+  --tasks:#34479A; --mortgage:#1E6A86; --shop:#9A6A14; --money:#7E3A5E; --contacts:#3E6B4E;
+  --shaked:#C24E31; --noga:#17807C; --both:#4B5160;
+  --c:var(--tasks); --on:#FFFFFF; --late:#B3261E;
+  --r:10px;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Hebrew","Segoe UI","Arial Hebrew",Heebo,sans-serif;
+  color:var(--ink); background:var(--ground);
+  -webkit-text-size-adjust:100%;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --ground:#111215; --card:#1C1D21; --ink:#F1F2F4; --ink2:#B3B7C0; --ink3:#9095A0; --line:#2C2E34;
+    --tasks:#7F93E6; --mortgage:#62B4D6; --shop:#E0A94A; --money:#D27AA6; --contacts:#7DB792; --shaked:#F08A6E; --noga:#4CC2BC; --both:#A9AFBC; --on:#111215; --late:#F07A6E; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground)}
+body{min-height:100dvh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+::selection{background:color-mix(in oklab,var(--c) 25%,transparent)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+header{padding:calc(14px + env(safe-area-inset-top)) 20px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.home{font-size:15px;color:var(--ink2);margin:0}
+.count{display:flex;align-items:baseline;gap:8px;margin:2px 0 10px}
+.count b{font-size:34px;line-height:1.1;letter-spacing:-.02em}
+.count span{font-size:15px;color:var(--ink2)}
+.days{display:flex;gap:3px;height:14px}
+.days i{flex:1;border-radius:2px;background:color-mix(in oklab,var(--ink) 9%,transparent)}
+.days i.past{background:var(--ink)}
+.days i.move{background:var(--shaked);flex:1.6}
+.dayslab{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-top:5px}
+
+main{padding:16px 16px 24px;max-width:640px;margin:0 auto}
+.banner{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:15px;color:var(--ink2);margin-bottom:12px}
+.banner[hidden]{display:none}
+
+/* paint chip section head */
+.chip{display:grid;grid-template-columns:1fr;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.swatch{background:var(--c);color:var(--on);padding:14px 16px 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.swatch h1{font-size:22px;margin:0;line-height:1.15;letter-spacing:-.01em}
+.swatch .code{font-size:12px;opacity:.85;letter-spacing:.02em}
+.swatch .stat{font-size:15px;text-align:left;white-space:nowrap}
+.shades{display:grid;grid-template-columns:repeat(5,1fr);height:22px}
+.shades i{background:color-mix(in oklab,var(--c) var(--p),var(--card))}
+.shades i.on{outline:2px solid var(--ink);outline-offset:-2px}
+.chipfoot{display:flex;justify-content:space-between;padding:8px 16px;font-size:13px;color:var(--ink2)}
+
+/* filters */
+.seg{display:flex;background:color-mix(in oklab,var(--ink) 7%,transparent);border-radius:9px;padding:2px;margin:0 0 10px}
+.seg button{flex:1;border:0;background:transparent;border-radius:7px;padding:7px 4px;font-size:14px;color:var(--ink2);min-height:34px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+/* add */
+.add{display:flex;gap:8px;margin-bottom:12px}
+.add input{flex:1;min-width:0;height:44px;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:0 12px;font-size:16px}
+.add input:focus{outline:none;border-color:var(--c)}
+.btn{height:44px;border:0;border-radius:var(--r);background:var(--c);color:var(--on);font-weight:600;font-size:15px;padding:0 16px;display:inline-flex;align-items:center;gap:6px}
+.btn:active{filter:brightness(.92)}
+.btn:disabled{opacity:.45}
+.btn.ghost{background:transparent;color:var(--ink2);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--late);border:1px solid color-mix(in oklab,var(--late) 35%,var(--line))}
+
+/* list */
+.group{margin:18px 2px 6px;font-size:13px;font-weight:600;color:var(--ink2);display:flex;justify-content:space-between}
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.list:empty{display:none}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:56px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.tick{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid color-mix(in oklab,var(--ink) 30%,transparent);background:transparent;display:grid;place-items:center;padding:0}
+.tick svg{opacity:0}
+.tick[aria-checked=true]{background:var(--c);border-color:var(--c)}
+.tick[aria-checked=true] svg{opacity:1}
+.rmain{flex:1;min-width:0;border:0;background:transparent;text-align:right;padding:2px 0}
+.rt{font-size:16px;line-height:1.3;display:block;overflow:hidden;text-overflow:ellipsis}
+.done .rt{color:var(--ink3);text-decoration:line-through;text-decoration-color:color-mix(in oklab,var(--ink) 30%,transparent)}
+.rm{font-size:13px;color:var(--ink2);display:flex;gap:8px;flex-wrap:wrap;margin-top:3px;align-items:center}
+.late{color:var(--late);font-weight:600}
+.pend{color:var(--c);font-weight:600}
+#view{margin-top:14px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600}
+.tag::before{content:"";width:8px;height:8px;border-radius:2px;background:currentColor}
+.t-שקד{color:var(--shaked)} .t-נגה{color:var(--noga)} .t-שתינו{color:var(--both)}
+.amt{flex:none;font-size:16px;font-weight:600}
+.call{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in oklab,var(--c) 12%,var(--card));color:var(--c)}
+
+/* inline editor */
+.edit{padding:4px 12px 14px 12px;border-top:1px dashed var(--line);display:grid;gap:10px;background:color-mix(in oklab,var(--c) 4%,var(--card))}
+.edit label{display:grid;gap:4px;font-size:13px;color:var(--ink2)}
+.edit input,.edit select{height:42px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px;font-size:16px;width:100%}
+.edit .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.edit .seg{margin:0}
+.edit .acts{display:flex;justify-content:space-between;gap:8px}
+
+/* money */
+.bud{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-top:12px}
+.bar{display:flex;height:14px;border-radius:3px;overflow:hidden;background:color-mix(in oklab,var(--ink) 8%,transparent);margin:10px 0 8px}
+.bar i{display:block}
+.legend{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px}
+.legend span{display:flex;align-items:center;gap:6px;color:var(--ink2)}
+.legend span::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--k)}
+.owe{font-size:17px;font-weight:600;margin:0}
+.owe small{display:block;font-size:13px;color:var(--ink2);font-weight:400;margin-top:2px}
+
+.empty{padding:22px 16px;text-align:center;color:var(--ink2);font-size:15px;background:var(--card);border:1px dashed var(--line);border-radius:var(--r)}
+.more{border:0;background:transparent;color:var(--ink2);font-size:14px;padding:12px 4px;width:100%;text-align:right}
+.skel{height:56px;border-radius:var(--r);background:linear-gradient(90deg,var(--card),color-mix(in oklab,var(--ink) 5%,var(--card)),var(--card));background-size:200% 100%;animation:sk 1.2s infinite linear;margin-bottom:8px}
+@keyframes sk{to{background-position:-200% 0}}
+
+/* gate */
+#gate{position:fixed;inset:0;background:var(--ground);display:grid;place-items:center;padding:24px;z-index:10}
+#gate[hidden]{display:none}
+#gate form{width:100%;max-width:360px;display:grid;gap:12px}
+#gate .chipmark{display:grid;grid-template-columns:repeat(5,1fr);height:16px;border-radius:4px;overflow:hidden;margin-bottom:6px}
+#gate h1{font-size:28px;margin:0;letter-spacing:-.01em}
+#gate p{margin:0;color:var(--ink2);font-size:15px;line-height:1.45}
+#gate input{height:48px;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:0 14px;font-size:16px}
+#gate input:focus{outline:none;border-color:var(--tasks)}
+#gate .btn{height:48px;justify-content:center;background:var(--tasks)}
+#gate .err{color:var(--late);font-size:14px;min-height:20px}
+/* tab bar */
+nav{position:fixed;inset:auto 0 0 0;background:color-mix(in oklab,var(--card) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{border:0;background:transparent;display:grid;justify-items:center;gap:3px;padding:6px 0;font-size:12px;color:var(--ink3);min-height:52px}
+nav button i{width:22px;height:14px;border-radius:3px;background:color-mix(in oklab,var(--k) 30%,transparent);transition:background .2s}
+nav button[aria-selected=true]{color:var(--ink);font-weight:600}
+nav button[aria-selected=true] i{background:var(--k)}
+.toast{position:fixed;inset:auto 16px calc(84px + env(safe-area-inset-bottom)) 16px;background:var(--ink);color:var(--ground);border-radius:var(--r);padding:12px 14px;font-size:15px;transform:translateY(20px);opacity:0;transition:.2s ease-out;pointer-events:none}
+.toast.show{transform:none;opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <p class="home">הבית של שקד ונגה</p>
+  <div class="count"><b class="num" id="left">–</b><span id="leftlab">ימים למעבר · 15.1</span></div>
+  <div class="days" id="days" aria-hidden="true"></div>
+  <div class="dayslab"><span>היום</span><span>יום המעבר</span></div>
+</header>
+
+<div id="gate" hidden>
+  <form id="gateForm" autocomplete="on">
+    <div class="chipmark" aria-hidden="true"><i style="background:var(--tasks)"></i><i style="background:var(--mortgage)"></i><i style="background:var(--shop)"></i><i style="background:var(--money)"></i><i style="background:var(--contacts)"></i></div>
+    <h1>הבית של שקד ונגה</h1>
+    <p id="gateText">הכניסי את הסיסמה של הבית.</p>
+    <input type="text" name="username" value="home" autocomplete="username" hidden>
+    <input id="pass1" type="password" autocomplete="current-password" placeholder="סיסמה" aria-label="סיסמה" required minlength="6">
+    <input id="pass2" type="password" autocomplete="new-password" placeholder="שוב את אותה סיסמה" aria-label="אימות סיסמה" hidden>
+    <div class="err" id="gateErr" role="alert"></div>
+    <button class="btn" type="submit" id="gateBtn">כניסה</button>
+  </form>
+</div>
+<main>
+  <div class="banner" id="banner" hidden></div>
+  <section class="chip" aria-live="polite">
+    <div class="swatch">
+      <div><div class="code" id="code"></div><h1 id="title"></h1></div>
+      <div class="stat num" id="stat"></div>
+    </div>
+    <div class="shades" id="shades" aria-hidden="true"></div>
+    <div class="chipfoot" id="foot"></div>
+  </section>
+  <div id="view"></div>
+</main>
+
+<nav role="tablist" id="tabs"></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+const MOVE = new Date(2027, 0, 15);
+const PEOPLE = ["שקד", "נגה", "שתינו"];
+const ROOMS = ["כללי","סלון","מטבח","חדר שינה","חדר ילדים","חדר משחקים","אמבטיה","מרפסת"];
+const SECTIONS = [
+  {key:"tasks", col:"tasks", name:"משימות למעבר", code:"גוון 01 · כחול לילה", tab:"משימות", ph:"משימה חדשה, למשל: להזמין הובלה"},
+  {key:"mortgage", col:"mortgage", name:"משכנתא", code:"גוון 02 · פטרול", tab:"משכנתא", ph:"מה צריך לסגור? למשל: נסח טאבו"},
+  {key:"shop", col:"shop", name:"קניות וציוד", code:"גוון 03 · חרדל", tab:"קניות", ph:"מה צריך לקנות?"},
+  {key:"money", col:"expenses", name:"תקציב והוצאות", code:"גוון 04 · שזיף", tab:"כסף", ph:"הוצאה חדשה, למשל: הובלה"},
+  {key:"contacts", col:"contacts", name:"ספקים ואנשי קשר", code:"גוון 05 · מרווה", tab:"ספקים", ph:"שם או תפקיד, למשל: טכנאי מזגנים"},
+];
+const data = {tasks:[], mortgage:[], shop:[], expenses:[], contacts:[]};
+let settings = {budget:150000};
+let tab = "tasks", who = "הכל", openId = null, showDone = false, loaded = false;
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return n;
+};
+const svg = (d, s = 18) => { const n = document.createElementNS("http://www.w3.org/2000/svg","svg"); n.setAttribute("width",s); n.setAttribute("height",s); n.setAttribute("viewBox","0 0 24 24"); n.setAttribute("fill","none"); n.setAttribute("stroke","currentColor"); n.setAttribute("stroke-width","2.2"); n.setAttribute("stroke-linecap","round"); n.setAttribute("stroke-linejoin","round"); n.setAttribute("aria-hidden","true"); n.innerHTML = d; return n; };
+const I = { check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', plus:'<path d="M12 5v14M5 12h14"/>', phone:'<path d="M5 4h3.5l1.8 4.6-2.4 1.6a11 11 0 0 0 6 6l1.6-2.4L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>' };
+const ils = n => "₪" + Math.round(n || 0).toLocaleString("he-IL");
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const today0 = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const fmtDate = s => { if (!s) return ""; const [y,m,d] = s.split("-").map(Number); return d + "." + m; };
+const isLate = s => s && new Date(s + "T00:00") < today0();
+const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2600); };
+
+/* ---------- countdown strip ---------- */
+function drawHeader() {
+  const t0 = today0(), ms = 864e5;
+  const left = Math.round((MOVE - t0) / ms);
+  const days = $("#days"); days.textContent = "";
+  if (left > 0) {
+    $("#left").textContent = left;
+    $("#leftlab").textContent = (left === 1 ? "יום למעבר" : "ימים למעבר") + " · 15.1";
+    const n = Math.min(left, 60);
+    for (let i = 0; i <= n; i++) days.append(el("i", {class: i === 0 ? "past" : i === n ? "move" : ""}));
+  } else {
+    $("#left").textContent = left === 0 ? "היום" : "עברתן";
+    $("#leftlab").textContent = left === 0 ? "יום המעבר" : "הביתה · 15.1";
+    days.append(el("i", {class:"past"}));
+  }
+}
+
+/* ---------- data ---------- */
+const API = "https://bykqfdrqokcscqtbozym.supabase.co/rest/v1/rpc/";
+const KEY = "sb_publishable_QK_C2dU7CEh3aBB9Z9kK7w_asOUca5U";
+let PASS = null;
+try { PASS = localStorage.getItem("home-pass"); } catch (e) {}
+async function rpc(fn, args) {
+  const r = await fetch(API + fn, {method:"POST", headers:{"apikey":KEY, "Authorization":"Bearer " + KEY, "Content-Type":"application/json"}, body: JSON.stringify(args || {})});
+  const t = await r.text();
+  if (!r.ok) { const e = new Error(t.includes("too_many_attempts") ? "too_many" : t.includes("short_password") ? "short" : "http"); throw e; }
+  return t ? JSON.parse(t) : null;
+}
+async function save(col, id, obj) {
+  const i = data[col].findIndex(x => x.id === id);
+  const next = {...(i >= 0 ? data[col][i] : {}), ...obj, id};
+  if (i >= 0) data[col][i] = next; else data[col].push(next);
+  render();
+  const {id: _, ...doc} = next;
+  try { const ok = await rpc("home_put", {pass: PASS, p_col: col, p_id: id, p_doc: doc}); if (ok === false) lock(); } catch (e) { toast("לא נשמר. בדקי חיבור ונסי שוב"); }
+}
+async function remove(col, id) {
+  data[col] = data[col].filter(x => x.id !== id); openId = null; render();
+  try { const ok = await rpc("home_del", {pass: PASS, p_col: col, p_id: id}); if (ok === false) lock(); } catch (e) { toast("המחיקה לא נשמרה"); }
+}
+async function saveSettings(obj) {
+  settings = {...settings, ...obj}; render();
+  try { await rpc("home_put", {pass: PASS, p_col: "settings", p_id: "main", p_doc: settings}); } catch (e) { toast("לא נשמר"); }
+}
+
+/* ---------- render helpers ---------- */
+const people = (cur, onPick, opts = PEOPLE) => el("div", {class:"seg", role:"group"},
+  opts.map(p => el("button", {type:"button", "aria-pressed": String(cur === p), text:p, onclick: () => onPick(p)})));
+const field = (label, input) => el("label", {}, label, input);
+const tag = p => p ? el("span", {class:"tag t-" + p, text:p}) : null;
+function tick(checked, label, on) {
+  const b = el("button", {class:"tick", type:"button", role:"checkbox", "aria-checked": String(!!checked), "aria-label": label, onclick: on});
+  b.append(svg(I.check, 16)); b.style.color = "var(--on)"; return b;
+}
+function addBar(ph, onAdd) {
+  const inp = el("input", {type:"text", placeholder: ph, enterkeyhint:"done", "aria-label": ph});
+  const go = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } onAdd(v); inp.value = ""; };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+  const b = el("button", {class:"btn", type:"button", onclick: go}, svg(I.plus, 18), "הוספה");
+  return el("div", {class:"add"}, inp, b);
+}
+const filtered = arr => who === "הכל" ? arr : arr.filter(x => (x.owner || x.buyer) === who || (x.owner || x.buyer) === "שתינו");
+const toggleOpen = id => { openId = openId === id ? null : id; render(); };
+const commit = (col, id, key, cast = v => v) => e => save(col, id, {[key]: cast(e.target.value)});
+function shades(done, total) {
+  const box = $("#shades"); box.textContent = "";
+  const step = total ? Math.round((done / total) * 5) : 0;
+  [45, 60, 74, 87, 100].forEach((p, i) => { const s = el("i"); s.style.setProperty("--p", (i < step ? p : 10) + "%"); box.append(s); });
+}
+
+/* ---------- tasks ---------- */
+function viewTasks(v, col = "tasks") {
+  const sec = SECTIONS.find(x => x.col === col), all = data[col], done = all.filter(t => t.status === "בוצע").length;
+  $("#stat").textContent = all.length ? done + " מתוך " + all.length : "";
+  shades(done, all.length);
+  const late = all.filter(t => t.status !== "בוצע" && isLate(t.due)).length;
+  $("#foot").textContent = all.length ? (late ? late + " באיחור · " : "") + (all.length - done) + " פתוחים" : (col === "tasks" ? "עוד אין משימות" : "עוד אין דברים לסגור");
+  v.append(people(who, p => { who = p; render(); }, ["הכל", "שקד", "נגה"]));
+  v.append(addBar(sec.ph, title => save(col, uid(), {title, owner: who === "הכל" ? "שתינו" : who, status:"לא התחיל", due:"", created: Date.now()})));
+  const list = filtered(all);
+  const open = list.filter(t => t.status !== "בוצע").sort((a, b) => (a.due || "9") < (b.due || "9") ? -1 : (a.due || "9") > (b.due || "9") ? 1 : (a.created || 0) - (b.created || 0));
+  const closed = list.filter(t => t.status === "בוצע");
+  if (!list.length) { v.append(el("div", {class:"empty", text: who === "הכל" ? col === "tasks" ? "כתבי משימה למעלה ולחצי הוספה. אפשר לשייך כל משימה לשקד, לנגה או לשתיכן." : "כתבי מה צריך לסגור למשכנתא, למשל מסמך או פגישה בבנק, ולחצי הוספה." : "אין פריטים של " + who + "."})); return; }
+  v.append(el("div", {class:"list"}, open.map(t => taskRow(t, col))));
+  if (closed.length) {
+    v.append(el("button", {class:"more", type:"button", "aria-expanded": String(showDone), text: (showDone ? "הסתרת " : "הצגת ") + (closed.length === 1 ? "פריט אחד שבוצע" : closed.length + " שבוצעו"), onclick: () => { showDone = !showDone; render(); }}));
+    if (showDone) v.append(el("div", {class:"list"}, closed.map(t => taskRow(t, col))));
+  }
+}
+function taskRow(t, col = "tasks") {
+  const isDone = t.status === "בוצע";
+  const meta = el("span", {class:"rm"}, tag(t.owner),
+    t.due ? el("span", {class: !isDone && isLate(t.due) ? "late" : "", text: (!isDone && isLate(t.due) ? "באיחור · " : "עד ") + fmtDate(t.due)}) : null,
+    t.status === "בתהליך" ? el("span", {text:"בתהליך"}) : null, t.note ? el("span", {text: t.note}) : null);
+  const row = el("div", {class:"row" + (isDone ? " done" : "")},
+    tick(isDone, (isDone ? "בוצע: " : "לסמן כבוצע: ") + t.title, () => save(col, t.id, {status: isDone ? "לא התחיל" : "בוצע"})),
+    el("button", {class:"rmain", type:"button", "aria-expanded": String(openId === t.id), onclick: () => toggleOpen(t.id)}, el("span", {class:"rt", text:t.title}), meta));
+  if (openId !== t.id) return row;
+  const st = el("select", {onchange: commit(col, t.id, "status")}, ["לא התחיל","בתהליך","בוצע"].map(s => el("option", {value:s, text:s, selected: t.status === s ? "" : null})));
+  return el("div", {}, row, el("div", {class:"edit"},
+    field(col === "tasks" ? "משימה" : "מה לסגור", el("input", {type:"text", value: t.title, onchange: commit(col, t.id, "title")})),
+    field("באחריות", people(t.owner, p => save(col, t.id, {owner:p}))),
+    col === "mortgage" ? field("הערה", el("input", {type:"text", value: t.note || "", placeholder:"למשל: מהעו״ד", onchange: commit(col, t.id, "note")})) : null,
+    el("div", {class:"two"}, field("עד תאריך", el("input", {type:"date", value: t.due || "", onchange: commit(col, t.id, "due")})), field("סטטוס", st)),
+    el("div", {class:"acts"}, el("button", {class:"btn danger", type:"button", text:"מחיקה", onclick: () => remove(col, t.id)}), el("button", {class:"btn ghost", type:"button", text:"סגירה", onclick: () => toggleOpen(t.id)}))));
+}
+
+/* ---------- shopping ---------- */
+function viewShop(v) {
+  const all = data.shop, got = all.filter(x => x.bought).length;
+  const sum = all.reduce((a, x) => a + (+x.price || 0), 0);
+  $("#stat").textContent = all.length ? got + " מתוך " + all.length + " נקנו" : "";
+  shades(got, all.length);
+  $("#foot").textContent = all.length ? "סה״כ מתוכנן " + ils(sum) : "עוד אין פריטים";
+  v.append(people(who, p => { who = p; render(); }, ["הכל", "שקד", "נגה"]));
+  v.append(addBar(SECTIONS[1].ph, title => save("shop", uid(), {title, room:"כללי", price:0, buyer: who === "הכל" ? "שתינו" : who, bought:false, created: Date.now()})));
+  const list = filtered(all);
+  if (!list.length) { v.append(el("div", {class:"empty", text:"הוסיפי פריט, ואז לחצי עליו כדי לבחור חדר, מחיר ומי קונה."})); return; }
+  for (const room of ROOMS) {
+    const items = list.filter(x => (x.room || "כללי") === room).sort((a, b) => (a.bought - b.bought) || (a.created || 0) - (b.created || 0));
+    if (!items.length) continue;
+    const s = items.reduce((a, x) => a + (+x.price || 0), 0);
+    v.append(el("div", {class:"group"}, el("span", {text: room}), el("span", {class:"num", text: s ? ils(s) : ""})));
+    v.append(el("div", {class:"list"}, items.map(shopRow)));
+  }
+}
+function shopRow(x) {
+  const row = el("div", {class:"row" + (x.bought ? " done" : "")},
+    tick(x.bought, (x.bought ? "נקנה: " : "לסמן שנקנה: ") + x.title, () => save("shop", x.id, {bought: !x.bought})),
+    el("button", {class:"rmain", type:"button", "aria-expanded": String(openId === x.id), onclick: () => toggleOpen(x.id)}, el("span", {class:"rt", text: x.title}),
+      el("span", {class:"rm"}, tag(x.buyer), x.bought ? el("span", {text:"נקנה"}) : null)),
+    +x.price ? el("span", {class:"amt num", text: ils(x.price)}) : null);
+  if (openId !== x.id) return row;
+  const room = el("select", {onchange: commit("shop", x.id, "room")}, ROOMS.map(r => el("option", {value:r, text:r, selected: (x.room || "כללי") === r ? "" : null})));
+  return el("div", {}, row, el("div", {class:"edit"},
+    field("פריט", el("input", {type:"text", value:x.title, onchange: commit("shop", x.id, "title")})),
+    el("div", {class:"two"}, field("חדר", room), field("מחיר (₪)", el("input", {type:"number", inputmode:"numeric", min:"0", value: x.price || "", onchange: commit("shop", x.id, "price", Number)}))),
+    field("מי קונה", people(x.buyer, p => save("shop", x.id, {buyer:p}))),
+    el("div", {class:"acts"}, el("button", {class:"btn danger", type:"button", text:"מחיקה", onclick: () => remove("shop", x.id)}), el("button", {class:"btn ghost", type:"button", text:"סגירה", onclick: () => toggleOpen(x.id)}))));
+}
+
+/* ---------- money ---------- */
+function totals() {
+  const extra = data.expenses.reduce((a, e) => a + (+e.amount || 0), 0);
+  const bought = data.shop.filter(x => x.bought).reduce((a, x) => a + (+x.price || 0), 0);
+  const planned = data.shop.filter(x => !x.bought).reduce((a, x) => a + (+x.price || 0), 0);
+  return {extra, bought, spent: extra + bought, planned};
+}
+function viewMoney(v) {
+  const T = totals(), B = +settings.budget || 0, left = B - T.spent - T.planned;
+  $("#stat").textContent = B ? Math.round(((T.spent + T.planned) / B) * 100) + "% מהתקציב" : "";
+  shades(Math.min(T.spent + T.planned, B), B || 1);
+  $("#foot").textContent = "תקציב כולל " + ils(B);
+  const pct = n => B ? Math.max(0, Math.min(100, (n / B) * 100)) + "%" : "0%";
+  const bar = el("div", {class:"bar", role:"img", "aria-label": "שולם " + ils(T.spent) + ", מתוכנן " + ils(T.planned) + ", מתוך " + ils(B)});
+  [[T.spent, "var(--money)"], [T.planned, "color-mix(in oklab,var(--money) 35%,transparent)"]].forEach(([n, c]) => { const i = el("i"); i.style.width = pct(n); i.style.background = c; bar.append(i); });
+  const budIn = el("input", {type:"number", inputmode:"numeric", min:"0", value: B || "", "aria-label":"תקציב כולל", style:"height:36px;width:130px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 8px;font-size:16px", onchange: e => saveSettings({budget: Number(e.target.value) || 0})});
+  v.append(el("div", {class:"bud"},
+    el("p", {class:"owe num", text: left >= 0 ? "נשארו " + ils(left) : "חריגה של " + ils(-left)}, el("small", {text: "אחרי מה ששולם ומה שמתוכנן בקניות"})),
+    bar,
+    el("div", {class:"legend num"},
+      el("span", {style:"--k:var(--money)", text:"שולם"}), el("b", {text: ils(T.spent)}),
+      el("span", {style:"--k:color-mix(in oklab,var(--money) 35%,transparent)", text:"מתוכנן בקניות"}), el("b", {text: ils(T.planned)}),
+      el("span", {style:"--k:transparent", text:"תקציב כולל"}), budIn)));
+  v.append(el("div", {class:"group"}, el("span", {text:"הוצאות נוספות"}), el("span", {class:"num", text: data.expenses.length ? ils(T.extra) : ""})));
+  v.append(addBar(SECTIONS[2].ph, title => { const id = uid(); save("expenses", id, {title, amount:0, created: Date.now()}); openId = id; render(); }));
+  const ex = [...data.expenses].sort((a, b) => (b.created || 0) - (a.created || 0));
+  if (!ex.length) { v.append(el("div", {class:"empty", text:"הובלה, טכנאים, ארנונה: כל מה שלא קונים בחנות. קניות שסימנתן כנקנו כבר נספרות בתקציב."})); return; }
+  v.append(el("div", {class:"list"}, ex.map(expRow)));
+}
+function expRow(e) {
+  const row = el("div", {class:"row"},
+    el("button", {class:"rmain", type:"button", "aria-expanded": String(openId === e.id), onclick: () => toggleOpen(e.id)}, el("span", {class:"rt", text:e.title})),
+    el("span", {class:"amt num", text: ils(e.amount)}));
+  if (openId !== e.id) return row;
+  return el("div", {}, row, el("div", {class:"edit"},
+    el("div", {class:"two"}, field("על מה", el("input", {type:"text", value:e.title, onchange: commit("expenses", e.id, "title")})), field("סכום (₪)", el("input", {type:"number", inputmode:"numeric", min:"0", value: e.amount || "", onchange: commit("expenses", e.id, "amount", Number)}))),
+    el("div", {class:"acts"}, el("button", {class:"btn danger", type:"button", text:"מחיקה", onclick: () => remove("expenses", e.id)}), el("button", {class:"btn ghost", type:"button", text:"סגירה", onclick: () => toggleOpen(e.id)}))));
+}
+
+/* ---------- contacts ---------- */
+function viewContacts(v) {
+  const all = data.contacts, set = all.filter(c => c.status === "נקבע" || c.status === "סיים").length;
+  $("#stat").textContent = all.length ? set + " מתוך " + all.length + " סגורים" : "";
+  shades(set, all.length);
+  $("#foot").textContent = all.length ? all.filter(c => !c.phone).length + " בלי טלפון" : "עוד אין אנשי קשר";
+  v.append(addBar(SECTIONS[3].ph, name => { const id = uid(); save("contacts", id, {name, role:"", phone:"", notes:"", status:"לבדוק", created: Date.now()}); openId = id; render(); }));
+  if (!all.length) { v.append(el("div", {class:"empty", text:"הוסיפי ספק, ואז לחצי עליו כדי לשמור טלפון. מכאן אפשר להתקשר בלחיצה."})); return; }
+  const order = {"לבדוק":0, "נקבע":1, "סיים":2};
+  v.append(el("div", {class:"list"}, [...all].sort((a, b) => (order[a.status] ?? 0) - (order[b.status] ?? 0) || (a.created || 0) - (b.created || 0)).map(contactRow)));
+}
+function contactRow(c) {
+  const tel = (c.phone || "").replace(/[^\d+]/g, "");
+  const row = el("div", {class:"row" + (c.status === "סיים" ? " done" : "")},
+    el("button", {class:"rmain", type:"button", "aria-expanded": String(openId === c.id), onclick: () => toggleOpen(c.id)}, el("span", {class:"rt", text: c.name}),
+      el("span", {class:"rm"}, c.role ? el("span", {text: c.role}) : null, el("span", {class: (c.status || "לבדוק") === "לבדוק" ? "pend" : "", text: c.status || "לבדוק"}), c.phone ? el("span", {class:"num", dir:"ltr", text: c.phone}) : null)),
+    tel ? el("a", {class:"call", href:"tel:" + tel, "aria-label":"להתקשר ל" + c.name}, svg(I.phone, 20)) : null);
+  if (openId !== c.id) return row;
+  const st = el("select", {onchange: commit("contacts", c.id, "status")}, ["לבדוק","נקבע","סיים"].map(s => el("option", {value:s, text:s, selected: c.status === s ? "" : null})));
+  return el("div", {}, row, el("div", {class:"edit"},
+    el("div", {class:"two"}, field("שם", el("input", {type:"text", value:c.name, onchange: commit("contacts", c.id, "name")})), field("תפקיד", el("input", {type:"text", value:c.role || "", placeholder:"למשל: צבעי", onchange: commit("contacts", c.id, "role")}))),
+    el("div", {class:"two"}, field("טלפון", el("input", {type:"tel", dir:"ltr", value:c.phone || "", onchange: commit("contacts", c.id, "phone")})), field("סטטוס", st)),
+    field("הערות", el("input", {type:"text", value:c.notes || "", onchange: commit("contacts", c.id, "notes")})),
+    el("div", {class:"acts"}, el("button", {class:"btn danger", type:"button", text:"מחיקה", onclick: () => remove("contacts", c.id)}), el("button", {class:"btn ghost", type:"button", text:"סגירה", onclick: () => toggleOpen(c.id)}))));
+}
+
+/* ---------- shell ---------- */
+function drawTabs() {
+  const nav = $("#tabs"); nav.textContent = "";
+  for (const s of SECTIONS) {
+    const b = el("button", {type:"button", role:"tab", "aria-selected": String(tab === s.key), onclick: () => { tab = s.key; openId = null; showDone = false; render(); scrollTo({top:0}); }}, el("i"), s.tab);
+    b.style.setProperty("--k", "var(--" + s.key + ")"); nav.append(b);
+  }
+}
+let pending = false;
+function render() {
+  const a = document.activeElement;
+  if (a && a.closest && a.closest("#view") && (a.tagName === "INPUT" || a.tagName === "SELECT") && a.value) { pending = true; return; }
+  pending = false;
+  const s = SECTIONS.find(x => x.key === tab);
+  document.documentElement.style.setProperty("--c", "var(--" + s.key + ")");
+  $("#title").textContent = s.name; $("#code").textContent = s.code;
+  drawTabs();
+  const v = $("#view"); v.textContent = "";
+  if (!loaded) { $("#stat").textContent = ""; $("#foot").textContent = "טוען…"; shades(0, 1); v.append(el("div", {style:"height:14px"}), el("div", {class:"skel"}), el("div", {class:"skel"}), el("div", {class:"skel"})); return; }
+  ({tasks: viewTasks, mortgage: v2 => viewTasks(v2, "mortgage"), shop: viewShop, money: viewMoney, contacts: viewContacts})[tab](v);
+}
+document.addEventListener("focusout", () => setTimeout(() => { if (pending) render(); }, 0));
+
+function apply(rows) {
+  const next = {tasks:[], mortgage:[], shop:[], expenses:[], contacts:[]};
+  for (const r of rows || []) {
+    if (r.col === "settings") { if (r.id === "main") settings = {...settings, ...r.doc}; continue; }
+    if (next[r.col]) next[r.col].push({...r.doc, id: r.id});
+  }
+  Object.assign(data, next); loaded = true; render();
+}
+async function pull() {
+  if (!PASS) return;
+  try {
+    const rows = await rpc("home_get", {pass: PASS});
+    if (rows === null) { lock(); return; }
+    $("#banner").hidden = true; apply(rows);
+  } catch (e) { if (!loaded) { loaded = true; render(); } showBanner("אין חיבור כרגע. מה שמוצג אולי לא מעודכן."); }
+}
+function lock(msg) {
+  PASS = null; try { localStorage.removeItem("home-pass"); } catch (e) {}
+  showGate("ready", msg || "");
+}
+function showGate(mode, err) {
+  const g = $("#gate"); g.hidden = false;
+  const setup = mode === "new";
+  $("#gateText").textContent = setup ? "בחרי סיסמה לבית. כל מי שתקבל אותה תוכל להיכנס ולערוך. לפחות 6 תווים." : "הכניסי את הסיסמה של הבית.";
+  $("#pass1").setAttribute("autocomplete", setup ? "new-password" : "current-password");
+  $("#pass2").hidden = !setup; $("#pass2").required = setup;
+  $("#gateBtn").textContent = setup ? "קביעת סיסמה וכניסה" : "כניסה";
+  $("#gateErr").textContent = err || "";
+  g.dataset.mode = mode;
+  setTimeout(() => $("#pass1").focus(), 50);
+}
+$("#gateForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const mode = $("#gate").dataset.mode, p1 = $("#pass1").value, btn = $("#gateBtn");
+  if (mode === "new" && p1 !== $("#pass2").value) { $("#gateErr").textContent = "הסיסמאות לא זהות"; return; }
+  btn.disabled = true; $("#gateErr").textContent = "";
+  try {
+    if (mode === "new") { const ok = await rpc("home_setup", {pass: p1}); if (!ok) { btn.disabled = false; showGate("ready", "כבר נקבעה סיסמה. הכניסי אותה."); return; } }
+    const rows = await rpc("home_get", {pass: p1});
+    if (rows === null) { $("#gateErr").textContent = "סיסמה שגויה"; btn.disabled = false; return; }
+    PASS = p1; try { localStorage.setItem("home-pass", p1); } catch (e) {}
+    $("#gate").hidden = true; $("#pass1").value = ""; $("#pass2").value = ""; apply(rows);
+  } catch (err) {
+    $("#gateErr").textContent = err.message === "too_many" ? "יותר מדי ניסיונות. נסי שוב בעוד כמה דקות." : err.message === "short" ? "לפחות 6 תווים" : "אין חיבור. נסי שוב.";
+  }
+  btn.disabled = false;
+});
+async function connect() {
+  if (PASS) { await pull(); }
+  else {
+    try { const st = await rpc("home_status"); showGate(st === "new" ? "new" : "ready"); }
+    catch (e) { showGate("ready", "אין חיבור. נסי שוב."); }
+  }
+  setInterval(() => { if (!document.hidden) pull(); }, 20000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(); });
+}
+function showBanner(t) { const b = $("#banner"); b.textContent = t; b.hidden = false; }
+
+drawHeader(); render(); connect();
+})();
+</script>
+</body>
+</html>
